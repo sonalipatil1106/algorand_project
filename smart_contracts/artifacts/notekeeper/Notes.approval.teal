@@ -1,0 +1,91 @@
+#pragma version 10
+#pragma typetrack false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 0 1
+    bytecblock "note"
+    txn ApplicationID
+    bnz main_after_if_else@2
+    // smart_contracts/notekeeper/contract.algo.ts:4
+    // note = GlobalState<string>({ key: "note", initialValue: "" })
+    bytec_0 // "note"
+    pushbytes ""
+    app_global_put
+
+main_after_if_else@2:
+    // smart_contracts/notekeeper/contract.algo.ts:3
+    // export class Notes extends Contract {
+    txn NumAppArgs
+    bz main_bare_routing@8
+    pushbytes 0xf54ee2a3 // method "addNote(string)string"
+    txna ApplicationArgs 0
+    match main_addNote_route@5
+
+main_after_if_else@12:
+    // smart_contracts/notekeeper/contract.algo.ts:3
+    // export class Notes extends Contract {
+    intc_0 // 0
+    return
+
+main_addNote_route@5:
+    // smart_contracts/notekeeper/contract.algo.ts:6
+    // addNote(newNote: string): string {
+    txn OnCompletion
+    !
+    assert // OnCompletion is not NoOp
+    txn ApplicationID
+    assert // can only call when not creating
+    // smart_contracts/notekeeper/contract.algo.ts:3
+    // export class Notes extends Contract {
+    txna ApplicationArgs 1
+    extract 2 0
+    // smart_contracts/notekeeper/contract.algo.ts:6
+    // addNote(newNote: string): string {
+    callsub addNote
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    pushbytes 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+main_bare_routing@8:
+    // smart_contracts/notekeeper/contract.algo.ts:3
+    // export class Notes extends Contract {
+    txn OnCompletion
+    bnz main_after_if_else@12
+    txn ApplicationID
+    !
+    assert // can only call when creating
+    intc_1 // 1
+    return
+
+
+// smart_contracts/notekeeper/contract.algo.ts::Notes.addNote(newNote: bytes) -> bytes:
+addNote:
+    // smart_contracts/notekeeper/contract.algo.ts:6
+    // addNote(newNote: string): string {
+    proto 1 1
+    // smart_contracts/notekeeper/contract.algo.ts:4
+    // note = GlobalState<string>({ key: "note", initialValue: "" })
+    bytec_0 // "note"
+    // smart_contracts/notekeeper/contract.algo.ts:7
+    // this.note.value = newNote
+    frame_dig -1
+    app_global_put
+    // smart_contracts/notekeeper/contract.algo.ts:4
+    // note = GlobalState<string>({ key: "note", initialValue: "" })
+    intc_0 // 0
+    bytec_0 // "note"
+    app_global_get_ex
+    assert // check GlobalState exists
+    // smart_contracts/notekeeper/contract.algo.ts:8
+    // return this.note.value
+    retsub
